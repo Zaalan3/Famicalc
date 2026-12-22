@@ -10,16 +10,9 @@
 #   3. input game genie codes (not case sensitive, use spaces to seperate codes)
 #   4. Run script, be patient if it delays for a bit
 #   5. Recieve and Download modded ROM, and enjoy! 🎮
-
 #Instead of typing the real alphabet, these letters prevent spotting a pattern
 #It's important to not see a pattern, so you don't hack important stuff
 alphabet = 'APZLGITYEOXUKSVN'
-
-rom_name = input("ROM name: >").removesuffix(".nes")
-mod_name = input("Modded ROM name (optional): >").removesuffix(".nes").lower().strip()
-if mod_name == "":
-    mod_name = f"modded_{rom_name}"
-passcodes = input("Passcodes: >").upper().replace("-", "").split()
 
 class InvalidPasscodeError(Exception):
     pass
@@ -67,17 +60,18 @@ def convert(password):
         
 def patch_rom(Original, Mod, Codes):
     # Step 3
+    logs = []
     try:
         ROM = bytearray(open(Original, "rb").read())
     except FileNotFoundError:
-        print(f"Error: Could not find '{Original}', make sure it's in the same folder!")
-        return
+        return["Error: Could not find ROM, make sure it's in the same folder!"]
     #Adjust to iNES title
     prg_size = ROM[4] * 0x4000
     for password in Codes: #Applies every code to convert()
         #Find and replace bytes accordingly
         result = convert(password.strip().upper().replace("-", ""))
         if result is None:
+            logs.append(f"{password}: invalid code")
             continue
         address, replace, compare = result
         
@@ -86,15 +80,13 @@ def patch_rom(Original, Mod, Codes):
             offset = 0x10 + ((address - 0x8000) % prg_size)
             if compare is None or ROM[offset] == compare:
                 ROM[offset] = replace
-                print(f"Applied {password}: ${address:04X} -> 0x{replace:02X}")
+                logs.append(f"Applied {password}: ${address:04X} -> 0x{replace:02X}")
         else:
             for i in range(0x10, 0x10 + prg_size, 0x2000):
                 offset = i + (address % 0x2000)
                 if compare is None or ROM[offset] == compare:
                     ROM[offset] = replace
-                    print(f"Applied {password} at file offset 0x{offset:05X}: -> 0x{replace:02X}")
+                    logs.append(f"Applied {password} at file offset 0x{offset:05X}: -> 0x{replace:02X}")
     open(Mod, "wb").write(ROM)
-    print(f"Successfully saved mod at {Mod}!")
-if __name__ == "__main__":
-    patch_rom(f"{rom_name}.nes",f"{mod_name}.nes",passcodes)
-    #There, I did it in exactly 100 lines. Your welcome 😎
+    logs.append(f"Successfully saved mod at {Mod}!")
+    return logs
