@@ -174,6 +174,7 @@ include "mappers/axrom.inc"
 include "mappers/cnrom.inc"
 include "mappers/sxrom.inc"
 include "mappers/txrom.inc"
+include "mappers/n163.inc"
 
 mapper_list: 
 	mapper_def NROM,0
@@ -182,6 +183,7 @@ mapper_list:
 	mapper_def CNROM,3
 	mapper_def TXROM,4
 	mapper_def AXROM,7
+    mapper_def N163,19
 	db $FF 
 	
 extern jit_nes_ewram
@@ -193,3 +195,7 @@ extern set_mirroring
 
 extern ppu_nametable_ptr
 extern write_byte
+extern ppu_chr_ptr
+extern ppu_chr_bank
+extern _chr_banks
+extern scanline_cycle_count
