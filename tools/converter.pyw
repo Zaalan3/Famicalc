@@ -62,8 +62,8 @@ class INes:
         else: 
             mapper = ((self.header[6] & 0xF0) >> 4)
             # for old ROM dumps
-            if self.header[12:16] == [0,0,0,0]: 
-                mapper += (self.header[7] & 0xF0)
+            if not any(self.header[12:16]):
+                mapper += self.header[7] & 0xF0
         return mapper 
     
     def type(self): 
@@ -73,7 +73,7 @@ class INes:
             return "iNES"
     
     def isValid(self):
-        supported_mappers = [0,1,2,3,4,7]
+        supported_mappers = [0,1,2,3,4,7,19]
         # a number of conditions to see if the rom can be transferred to calc.
         
         result = (True,None) 
