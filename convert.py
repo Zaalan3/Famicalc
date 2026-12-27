@@ -76,7 +76,7 @@ class INes:
             return "iNES"
     
     def _validate(self):
-        supported_mappers = [0,1,2,3,4,7]
+        supported_mappers = [0,1,2,3,4,7,19]
         # a number of conditions to see if the rom can be transferred to calc.
         
         if not(self.header[0:4] == b"NES\x1a"): 
